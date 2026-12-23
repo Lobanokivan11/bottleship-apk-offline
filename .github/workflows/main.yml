@@ -40,6 +40,9 @@ jobs:
           bun install
           bun run build
           bunx cap add android
+          mkdir assets
+          cp public/bottleship_logo.png assets/icon.png
+          bunx capacitor-assets generate --android
           bunx cap sync android
           sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="sensorLandscape"/g' android/app/src/main/AndroidManifest.xml
           rm android/app/src/main/java/com/jenissimo/bottleship/MainActivity.java
