@@ -42,6 +42,7 @@ jobs:
           bun run build
           bunx cap add android
           bunx cap sync android
+          sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="sensorLandscape"/g' android/app/src/main/AndroidManifest.xml
 
       - name: Build Debug APK
         run: |
