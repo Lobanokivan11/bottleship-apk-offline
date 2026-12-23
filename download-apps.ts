@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-const BASE_URL = "https://bottleship.happydog.games/apps";
+const BASE_URL = "https://bottleship.happydog.games";
 const TARGET_DIR = "./public"; // Saves directly into public/apps/...
 
 // 1. Collect all URLs from games-catalog.json and deployment.json
