@@ -17,6 +17,14 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
 
+        // 1. Enable remote debugging to check window.crossOriginIsolated in chrome://inspect
+        WebView.setWebContentsDebuggingEnabled(true);
+
+        // 2. Stop the initial load triggered by super.onCreate()
+        WebView webView = this.bridge.getWebView();
+        webView.stopLoading();
+
+        // 3. Attach the custom WebViewClient with COOP/COEP headers
         this.bridge.setWebViewClient(new BridgeWebViewClient(this.bridge) {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
@@ -34,16 +42,8 @@ public class MainActivity extends BridgeActivity {
                 return response;
             }
         });
-    }
 
-    @Override
-    public void onStart() {
-        super.onStart();
-        // Force a clean reload without cache once the custom WebViewClient is bound
-        WebView webView = this.bridge.getWebView();
-        if (webView != null) {
-            webView.clearCache(true);
-            webView.reload();
-        }
+        // 4. Load the app URL fresh now that the client is bound
+        webView.loadUrl(this.bridge.getAppUrl());
     }
 }
