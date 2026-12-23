@@ -59,3 +59,13 @@ jobs:
         with:
           name: bottleship-debug-apk
           path: bottleship/android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Release APK
+        uses: svenstaro/upload-release-action@v2
+        with:
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          file: bottleship/android/app/build/outputs/apk/debug/app-debug.apk
+          tag: apk
+          overwrite: true
+          body: "Bottleship APK converted from WEBSITE"
+          file_glob: true
