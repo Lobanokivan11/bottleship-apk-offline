@@ -37,6 +37,7 @@ jobs:
         run: |
           cd bottleship
           bun install
+          cp node_modules/coi-serviceworker/coi-serviceworker.min.js public/coi-serviceworker.js
           bun run build
           bunx cap add android
           bunx cap sync android
