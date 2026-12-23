@@ -30,7 +30,7 @@ jobs:
       - name: Preparing Bottleship for apk (diff patch)
         run: |
           patch -t -s bottleship/index.html < index.html.patch
-          patch -t -s bottleship/package.json < ../package.json.patch
+          patch -t -s bottleship/package.json < package.json.patch
 
       - name: Preparing Bottleship for apk (sync and build assets)
         run: |
