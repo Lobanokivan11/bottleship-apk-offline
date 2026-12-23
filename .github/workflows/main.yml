@@ -31,6 +31,7 @@ jobs:
         run: |
           patch -t -s bottleship/index.html < index.html.patch
           patch -t -s bottleship/package.json < package.json.patch
+          cp capacitor.config.ts bottleship/capacitor.config.ts
 
       - name: Preparing Bottleship for apk (sync and build assets)
         run: |
