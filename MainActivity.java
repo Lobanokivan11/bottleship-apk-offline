@@ -16,6 +16,7 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+
         this.bridge.setWebViewClient(new BridgeWebViewClient(this.bridge) {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
@@ -33,6 +34,16 @@ public class MainActivity extends BridgeActivity {
                 return response;
             }
         });
-        this.bridge.getWebView().reload();
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        // Force a clean reload without cache once the custom WebViewClient is bound
+        WebView webView = this.bridge.getWebView();
+        if (webView != null) {
+            webView.clearCache(true);
+            webView.reload();
+        }
     }
 }
