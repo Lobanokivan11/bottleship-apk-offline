@@ -24,9 +24,6 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3.2.1
-
       - name: clone Bottleship
         run: git clone --recurse-submodules https://github.com/jenissimo/bottleship.git
 
