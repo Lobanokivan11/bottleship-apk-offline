@@ -5,7 +5,7 @@ const config: CapacitorConfig = {
   appName: 'BottleShip',
   webDir: 'dist'
   server: {
-    androidScheme: 'http',
+    androidScheme: 'https',
     cleartext: true,
   },
   android: {
