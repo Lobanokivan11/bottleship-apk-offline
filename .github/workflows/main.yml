@@ -32,12 +32,14 @@ jobs:
           patch -t -s bottleship/index.html < index.html.patch
           patch -t -s bottleship/package.json < package.json.patch
           cp capacitor.config.ts bottleship/capacitor.config.ts
+          cp download-apps.ts bottleship/download-apps.ts
 
       - name: Preparing Bottleship for apk (sync and build assets)
         run: |
           cd bottleship
           bun install
           cp node_modules/coi-serviceworker/coi-serviceworker.min.js public/coi-serviceworker.js
+          bun run download-apps.ts
           bun run build
           bunx cap add android
           bunx cap sync android
