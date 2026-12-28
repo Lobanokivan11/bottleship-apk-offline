@@ -17,12 +17,10 @@ public class MainActivity extends BridgeActivity {
 
     private WebResourceResponse addIsolationHeaders(WebResourceResponse response) {
         if (response == null) return null;
-
         Map<String, String> headers = response.getResponseHeaders();
         headers = (headers == null) ? new HashMap<>() : new HashMap<>(headers);
-
         headers.put("Cross-Origin-Opener-Policy", "same-origin");
-        headers.put("Cross-Origin-Embedder-Policy", "require-corp");
+        headers.put("Cross-Origin-Embedder-Policy", "credentialless");
         headers.put("Cross-Origin-Resource-Policy", "cross-origin");
 
         int statusCode = response.getStatusCode();
@@ -48,13 +46,16 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+
         WebView.setWebContentsDebuggingEnabled(true);
         WebView webView = this.bridge.getWebView();
+
         WebSettings settings = webView.getSettings();
         String userAgent = settings.getUserAgentString();
         if (userAgent != null) {
             settings.setUserAgentString(userAgent.replace("; wv", ""));
         }
+
         ServiceWorkerController.getInstance().setServiceWorkerClient(new ServiceWorkerClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebResourceRequest request) {
@@ -64,6 +65,7 @@ public class MainActivity extends BridgeActivity {
                 return null;
             }
         });
+
         this.bridge.setWebViewClient(new BridgeWebViewClient(this.bridge) {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
@@ -71,6 +73,7 @@ public class MainActivity extends BridgeActivity {
                 return addIsolationHeaders(response);
             }
         });
+
         webView.reload();
     }
 }
