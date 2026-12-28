@@ -53,18 +53,23 @@ jobs:
           cd bottleship/android
           chmod +x gradlew
           ./gradlew assembleDebug
+          mkdir output
+          cp app/build/outputs/apk/debug/app-debug.apk output/app.apk
+          zipalign -p 4 output/app.apk output/aligned.apk
+          apksigner sign --ks-key-alias lob --ks ../../sign.keystore --ks-pass pass:369852 --key-pass pass:369852 output/aligned.apk
+          cp output/aligned.apk ../../prebuilt.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: bottleship-debug-apk
-          path: bottleship/android/app/build/outputs/apk/debug/app-debug.apk
+          path: prebuilt.apk
 
       - name: Release APK
         uses: svenstaro/upload-release-action@v2
         with:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
-          file: bottleship/android/app/build/outputs/apk/debug/app-debug.apk
+          file: prebuilt.apk
           tag: apk
           overwrite: true
           body: "Bottleship APK converted from WEBSITE"
