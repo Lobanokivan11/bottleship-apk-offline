@@ -5,6 +5,7 @@ import android.webkit.ServiceWorkerClient;
 import android.webkit.ServiceWorkerController;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
 import android.webkit.WebView;
 import androidx.activity.EdgeToEdge;
 import com.getcapacitor.BridgeActivity;
@@ -24,11 +25,20 @@ public class MainActivity extends BridgeActivity {
         headers.put("Cross-Origin-Embedder-Policy", "require-corp");
         headers.put("Cross-Origin-Resource-Policy", "cross-origin");
 
+        int statusCode = response.getStatusCode();
+        String reasonPhrase = response.getReasonPhrase();
+        if (statusCode < 100 || statusCode > 599) {
+            statusCode = 200;
+            reasonPhrase = "OK";
+        } else if (reasonPhrase == null || reasonPhrase.isEmpty()) {
+            reasonPhrase = "OK";
+        }
+
         return new WebResourceResponse(
             response.getMimeType(),
             response.getEncoding(),
-            response.getStatusCode() > 0 ? response.getStatusCode() : 200,
-            response.getReasonPhrase() != null ? response.getReasonPhrase() : "OK",
+            statusCode,
+            reasonPhrase,
             headers,
             response.getData()
         );
@@ -38,27 +48,29 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-
         WebView.setWebContentsDebuggingEnabled(true);
-
-        // Hook ServiceWorker requests if any exist
+        WebView webView = this.bridge.getWebView();
+        WebSettings settings = webView.getSettings();
+        String userAgent = settings.getUserAgentString();
+        if (userAgent != null) {
+            settings.setUserAgentString(userAgent.replace("; wv", ""));
+        }
         ServiceWorkerController.getInstance().setServiceWorkerClient(new ServiceWorkerClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebResourceRequest request) {
-                return addIsolationHeaders(bridge.getLocalServer().shouldInterceptRequest(request));
+                if (bridge != null && bridge.getLocalServer() != null) {
+                    return addIsolationHeaders(bridge.getLocalServer().shouldInterceptRequest(request));
+                }
+                return null;
             }
         });
-
-        WebView webView = this.bridge.getWebView();
-        webView.stopLoading();
-
         this.bridge.setWebViewClient(new BridgeWebViewClient(this.bridge) {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                return addIsolationHeaders(super.shouldInterceptRequest(view, request));
+                WebResourceResponse response = super.shouldInterceptRequest(view, request);
+                return addIsolationHeaders(response);
             }
         });
-
-        webView.loadUrl(this.bridge.getAppUrl());
+        webView.reload();
     }
 }
