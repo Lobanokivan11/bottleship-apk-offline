@@ -3,7 +3,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 const config: CapacitorConfig = {
   appId: 'com.jenissimo.bottleship',
   appName: 'BottleShip',
-  webDir: 'dist'
+  webDir: 'dist',
   server: {
     androidScheme: 'https',
     cleartext: true,
@@ -12,6 +12,11 @@ const config: CapacitorConfig = {
   android: {
     allowMixedContent: true,
     webContentsDebuggingEnabled: true,
+  },
+  plugins: {
+    CapacitorHttp: {
+      enabled: true,
+    },
   },
 };
 
