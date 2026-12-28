@@ -7,7 +7,7 @@ const config: CapacitorConfig = {
   server: {
     androidScheme: 'https',
     cleartext: true,
-    hostname: 'bottleship.local',
+    hostname: 'localhost',
   },
   android: {
     allowMixedContent: true,
